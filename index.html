@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#00b5ff">
+  <title>ইমপ্রেস Background Remover</title>
+  <style>
+    :root {
+      --primary: #00b5ff;
+      --primary-dark: #008fce;
+      --primary-soft: #e8f8ff;
+      --ink: #173047;
+      --muted: #64788a;
+      --line: #dceaf1;
+      --surface: #ffffff;
+      --page: #f3faff;
+      --danger: #c0392b;
+      --radius: 18px;
+      --shadow: 0 12px 34px rgba(0, 91, 140, .09);
+    }
+"
+"
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--page);
+      color: var(--ink);
+      font-family: system-ui, "Noto Sans Bengali", "Hind Siliguri", Arial, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .site-header {
+      text-align: center;
+"
+"
+    }
+.company-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 0 auto 12px;
+}
+"
+"
+.company-logo img {
+  display: block;
+  width: 40%;
+  max-width: 40%;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto;
+}
+    .site-header h1 { margin: 0 0 8px; font-size: clamp(23px, 4vw, 35px); }
+    .site-header p { margin: 0; color: rgba(255,255,255,.93); }
+    main { width: min(1120px, 100%); margin: 26px auto; padding: 0 16px 36px; }
+    .panel {
+      padding: 22px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .upload {
+      display: block;
+      padding: 32px 16px;
+      text-align: center;
+      border: 2px dashed #8bdcff;
+      border-radius: 16px;
+      background: #f5fcff;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+    .upload:hover, .upload.is-dragging {
+      border-color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+    .upload-icon { font-size: 38px; }
+    .upload strong { display: block; margin: 9px 0; font-size: 19px; }
+    .upload small { color: var(--muted); }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 17px;
+      color: #fff;
+      font-weight: 700;
+      border: 0;
+      border-radius: 11px;
+      background: var(--primary);
+      cursor: pointer;
+      transition: background .18s ease, transform .18s ease, opacity .18s ease;
+    }
+    .button:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
+    .button:focus-visible, input:focus-visible, select:focus-visible, .swatch:focus-visible {
+      outline: 3px solid rgba(0,181,255,.3);
+      outline-offset: 2px;
+    }
+    .button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+    .button.secondary { color: #17435c; background: #eaf6fb; }
+    .button.secondary:hover:not(:disabled) { background: #d8f0fa; }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .field {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fbfeff;
+    }
+    .field > label:first-child, .field-label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 750;
+    }
+    .field input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .field select { width: 100%; min-height: 38px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: white; }
+    .color-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .color-row input[type="color"] { width: 42px; height: 34px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: white; cursor: pointer; }
+    .swatch {
+      width: 27px; height: 27px; padding: 0;
+      border: 2px solid #fff; border-radius: 50%;
+      box-shadow: 0 0 0 1px #b9ccd7;
+      cursor: pointer;
+    }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 400; }
+    .check-row input { accent-color: var(--primary-dark); }
+    .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 19px; }
+    .preview {
+      min-width: 0; min-height: 260px; overflow: hidden;
+      border: 1px solid var(--line); border-radius: 14px;
+      background-color: #f5f8fa;
+      background-image: linear-gradient(45deg,#e4ebef 25%,transparent 25%),linear-gradient(-45deg,#e4ebef 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e4ebef 75%),linear-gradient(-45deg,transparent 75%,#e4ebef 75%);
+      background-size: 20px 20px;
+      background-position: 0 0,0 10px,10px -10px,-10px 0;
+    }
+    .preview h2 { margin: 0; padding: 11px 14px; font-size: 14px; background: rgba(255,255,255,.92); border-bottom: 1px solid var(--line); }
+    .preview img { display: block; width: 100%; height: 340px; object-fit: contain; }
+    .status { margin-top: 15px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .status.error { color: var(--danger); }
+    .progress { height: 9px; margin-top: 8px; overflow: hidden; border-radius: 20px; background: #e7f1f6; }
+    .progress span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--primary); transition: width .2s ease; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .note { margin: 17px 0 0; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+    .batch-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:18px; }
+    .batch-card { min-width:0; padding:12px; border:1px solid var(--line); border-radius:13px; background:#fbfeff; }
+    .batch-card img { display:block; width:100%; height:220px; object-fit:contain; border-radius:9px; background-color:#f5f8fa; background-image:linear-gradient(45deg,#e4ebef 25%,transparent 25%),linear-gradient(-45deg,#e4ebef 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e4ebef 75%),linear-gradient(-45deg,transparent 75%,#e4ebef 75%); background-size:20px 20px; background-position:0 0,0 10px,10px -10px,-10px 0; }
+    .batch-card .batch-name { display:block; margin:8px 0; overflow-wrap:anywhere; font-size:13px; font-weight:700; }
+    .batch-card .batch-state { color:var(--muted); font-size:12px; margin:6px 0; }
+    .batch-card .button { width:100%; margin-top:7px; }
+    .mode-note { margin:12px 0 0; color:var(--muted); font-size:13px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 650px) {
+      main { margin-top: 16px; }
+      .panel { padding: 14px; }
+      .preview-grid { grid-template-columns: 1fr; }
+      .preview img { height: 270px; }
+      .upload { padding: 26px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="company-logo">
+      <img
+        src="https://scontent.fdac5-1.fna.fbcdn.net/v/t39.30808-6/936911400_122109675591562385_641452682716767439_n.jpg?stp=dst-jpg_tt6&cstp=mx2480x900&ctp=s2480x900&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_eui2=AeGdzecmtnRNygaHF20vvTth4OD3o4ktCujg4PejiS0K6MOGpInqykKVVKW4SlGvL_SuSCOEmy9tCvOOgrIwngev&_nc_ohc=T9SiR4ZhjdgQ7kNvwEon-CB&_nc_oc=AdoInWZmErb-jGCtBj5dyfhnjQfOdHEvQm4ZQxlKnHZX7Z2BxNuygqBrlE_5Ao_b0HU&_nc_zt=23&_nc_ht=scontent.fdac5-1.fna&_nc_gid=n-yh9LI6phmpaqwz3FOR7A&_nc_ss=7b3a8&oh=00_AQX1c8eB0_YUFv1KJ13gXWCiKl6BiAJOlM4EyXNPYw3C_w&oe=6B1B6801"
+        alt="ইমপ্রেস লোগো"
+        loading="eager">
+    </div>
+    <h1>ইমপ্রেস Background Remover</h1>
+  </header>
+"
+"
+  <main>
+    <section class="panel" aria-label="ছবি সম্পাদনা">
+      <label class="upload" id="dropZone" for="fileInput">
+        <div class="upload-icon" aria-hidden="true">📷</div>
+        <strong>ছবি এখানে টেনে আনুন অথবা নির্বাচন করুন</strong>
+        <small>JPG, PNG, WEBP — একটি বা একসঙ্গে একাধিক ছবি নির্বাচন করুন</small>
+        <div style="margin-top:16px">
+          <span class="button">ছবি নির্বাচন করুন</span>
+        </div>
+      </label>
+      <input class="visually-hidden" type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple>
+"
+"
+      <div class="controls">
+        <div class="field">
+          <label class="field-label" for="backgroundColor">ব্যাকগ্রাউন্ডের রং</label>
+          <div class="color-row">
+            <input type="color" id="backgroundColor" value="#00b5ff" aria-label="ব্যাকগ্রাউন্ডের রং">
+            <button class="swatch" type="button" data-color="#00b5ff" style="background:#00b5ff" title="Default blue" aria-label="ডিফল্ট নীল"></button>
+            <button class="swatch" type="button" data-color="#ffffff" style="background:#fff" title="White" aria-label="সাদা"></button>
+            <button class="swatch" type="button" data-color="#d9ead3" style="background:#d9ead3" title="Light green" aria-label="হালকা সবুজ"></button>
+            <button class="swatch" type="button" data-color="#f4cccc" style="background:#f4cccc" title="Light pink" aria-label="হালকা গোলাপি"></button>
+            <button class="swatch" type="button" data-color="#d9d2e9" style="background:#d9d2e9" title="Lavender" aria-label="ল্যাভেন্ডার"></button>
+          </div>
+        </div>
+"
+"
+        <div class="field">
+          <span class="field-label">ব্যাকগ্রাউন্ড অপশন</span>
+          <label class="check-row">
+            <input type="checkbox" id="transparentBackground">
+            শুধু ব্যাকগ্রাউন্ড রিমুভ করুন (কোনো রং বসবে না)
+          </label>
+          <small style="display:block;color:var(--muted);margin-top:7px">স্বচ্ছ ব্যাকগ্রাউন্ড রাখতে PNG বা WEBP ফরম্যাট নির্বাচন করুন।</small>
+        </div>
+"
+"
+        <div class="field">
+          <label class="field-label" for="format">ডাউনলোড ফরম্যাট</label>
+          <select id="format">
+            <option value="jpeg" selected>JPEG</option>
+            <option value="png">PNG</option>
+            <option value="webp">WEBP</option>
+            <option value="pdf">PDF</option>
+          </select>
+        </div>
+"
+"
+        <div class="field">
+          <label class="field-label" for="quality">JPEG / WEBP কোয়ালিটি: <span id="qualityValue">95%</span></label>
+          <input id="quality" type="range" min="70" max="100" value="95">
+        </div>
+"
+"
+        <div class="field">
+          <label class="field-label" for="aiModel">AI প্রসেসিং মোড</label>
+          <select id="aiModel">
+            <option value="isnet_quint8" selected>দ্রুত (ছোট AI মডেল)</option>
+            <option value="isnet_fp16">উন্নত মান (FP16 মডেল)</option>
+            <option value="isnet">সর্বোচ্চ মান (Full Precision AI)</option>
+          </select>
+          <small style="display:block;color:var(--muted);margin-top:7px">সর্বোচ্চ মান মোডে Full Precision AI মডেল ব্যবহৃত হয়। এতে প্রসেসিং ধীর হতে পারে এবং বেশি RAM লাগতে পারে।</small>
+        </div>
+"
+"
+        <div class="field">
+          <span class="field-label">প্রসেসিং স্পিড</span>
+          <label class="check-row"><input type="checkbox" id="fastProcess" checked> দ্রুত প্রসেসিং (বড় ছবি সর্বোচ্চ ১৬০০px-এ ছোট করে AI চালান)</label>
+          <small style="display:block;color:var(--muted);margin-top:7px">বন্ধ করলে ছবির আসল রেজোলিউশনে প্রসেস হবে, তবে সময় বেশি লাগতে পারে।</small>
+        </div>
+"
+"
+        <div class="field">
+          <span class="field-label">ছবি হালকা ক্লিয়ার</span>
+          <label class="check-row"><input type="checkbox" id="enhance"> হালকা কনট্রাস্ট প্রয়োগ করুন</label>
+        </div>
+      </div>
+"
+"
+      <div class="preview-grid" id="singlePreview" hidden>
+        <div class="preview"><h2>মূল ছবি</h2><img id="originalPreview" alt="মূল ছবি" hidden></div>
+        <div class="preview"><h2>ব্যাকগ্রাউন্ড রিমুভের ফলাফল</h2><img id="resultPreview" alt="ব্যাকগ্রাউন্ড পরিবর্তন করা ছবি" hidden></div>
+      </div>
+"
+"
+      <div class="status" id="status" role="status" aria-live="polite">শুরু করতে একটি বা একাধিক ছবি নির্বাচন করুন।</div>
+      <div class="progress" aria-label="প্রসেসিং অগ্রগতি"><span id="progressBar"></span></div>
+      <div id="batchResults" class="batch-results" aria-live="polite"></div>
+      <div class="actions">
+        <button class="button" type="button" id="downloadButton" disabled>ডাউনলোড করুন</button>
+        <button class="button" type="button" id="downloadAllButton" disabled>সব ছবি ZIP ডাউনলোড</button>
+        <button class="button secondary" type="button" id="resetButton">নতুন ছবি</button>
+      </div>
+      <p class="note">
+        All Rights Reserved By Impress Computer & Air Service.
+      </p>
+    </section>
+  </main>
+"
+"
+  <script type="module">
+    let removeBackgroundFunction = null;
+    let items = [];
+    let isProcessing = false;
+    const $ = (id) => document.getElementById(id);
+    const el = {
+      file: $("fileInput"), drop: $("dropZone"), color: $("backgroundColor"),
+      transparent: $("transparentBackground"), format: $("format"),
+      quality: $("quality"), qualityValue: $("qualityValue"),
+      enhance: $("enhance"), model: $("aiModel"), fast: $("fastProcess"),
+      status: $("status"), progress: $("progressBar"),
+      download: $("downloadButton"), downloadAll: $("downloadAllButton"),
+      reset: $("resetButton"), grid: $("batchResults"),
+      original: $("originalPreview"), result: $("resultPreview")
+    };
+
+    async function getRemoveBackgroundFunction() {
+      if (removeBackgroundFunction) return removeBackgroundFunction;
+      const library = await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm");
+      removeBackgroundFunction = library.default || library.removeBackground;
+      if (typeof removeBackgroundFunction !== "function") {
+        throw new Error("AI Background Removal লাইব্রেরি লোড হয়নি। HTTPS বা localhost থেকে চালু করুন।");
+      }
+      return removeBackgroundFunction;
+    }
+
+    function setStatus(message, percent = 0, isError = false) {
+      el.status.textContent = message;
+      el.status.classList.toggle("error", isError);
+      el.progress.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+    }
+    function revoke(url) { if (url) URL.revokeObjectURL(url); }
+    function loadImage(blob) {
+      return new Promise((resolve, reject) => {
+        const image = new Image(), url = URL.createObjectURL(blob);
+        image.onload = () => { revoke(url); resolve(image); };
+        image.onerror = () => { revoke(url); reject(new Error("ছবিটি খোলা যায়নি।")); };
+        image.src = url;
+      });
+    }
+    async function makeProcessingImage(file) {
+      if (!el.fast.checked) return file;
+      const image = await loadImage(file);
+      const maxSide = 1600, largest = Math.max(image.naturalWidth, image.naturalHeight);
+      if (largest <= maxSide) return file;
+      const scale = maxSide / largest, canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas চালু করা যায়নি।");
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return new Promise((resolve, reject) =>
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("ছবি ছোট করা যায়নি।")), "image/jpeg", .92)
+      );
+    }
+    async function composeImage(cutoutBlob) {
+      const image = await loadImage(cutoutBlob);
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas সমর্থিত নয়।");
+      if (!el.transparent.checked) {
+        ctx.fillStyle = el.color.value;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.filter = el.enhance.checked ? "contrast(1.025) saturate(1.015)" : "none";
+      ctx.drawImage(image, 0, 0); ctx.filter = "none";
+      return new Promise((resolve, reject) =>
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("ফলাফল তৈরি করা যায়নি।")), "image/png")
+      );
+    }
+    function outputFormat() {
+      let format = el.format.value;
+      if (el.transparent.checked && (format === "jpeg" || format === "pdf")) {
+        format = "png"; el.format.value = "png";
+      }
+      return format;
+    }
+    async function downloadBlob(blob, filename) {
+      const format = outputFormat();
+      if (format === "pdf") {
+        const image = await loadImage(blob);
+        const { jsPDF } = await import("https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm");
+        const pdf = new jsPDF({
+          orientation: image.naturalWidth >= image.naturalHeight ? "landscape" : "portrait",
+          unit: "px", format: [image.naturalWidth, image.naturalHeight], hotfixes: ["px_scaling"]
+        });
+        pdf.addImage(await blobToDataURL(blob), "PNG", 0, 0, image.naturalWidth, image.naturalHeight);
+        pdf.save(filename.replace(/\.[^.]+$/, ".pdf"));
+        return;
+      }
+      const mime = format === "jpeg" ? "image/jpeg" : format === "webp" ? "image/webp" : "image/png";
+      const image = await loadImage(blob);
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      if (format === "jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height); }
+      ctx.drawImage(image,0,0);
+      const converted = await new Promise((resolve,reject) =>
+        canvas.toBlob(b => b ? resolve(b) : reject(new Error("ডাউনলোড ফাইল তৈরি হয়নি।")), mime, Number(el.quality.value)/100)
+      );
+      const url = URL.createObjectURL(converted), a = document.createElement("a");
+      a.href = url; a.download = filename.replace(/\.[^.]+$/, "." + format);
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => revoke(url), 1500);
+    }
+    function blobToDataURL(blob) {
+      return new Promise((resolve,reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject; reader.readAsDataURL(blob);
+      });
+    }
+    function safeName(name) { return name.replace(/\.[^.]+$/, "").replace(/[^\w-বাংলা-০-৯-]/g, "_") || "image"; }
+
+    function renderCards() {
+      el.grid.innerHTML = "";
+      items.forEach((item, index) => {
+        const card = document.createElement("div"); card.className = "batch-card";
+        const img = document.createElement("img"); img.alt = item.file.name;
+        if (item.outputUrl) img.src = item.outputUrl;
+        const name = document.createElement("span"); name.className = "batch-name"; name.textContent = item.file.name;
+        const state = document.createElement("div"); state.className = "batch-state"; state.textContent = item.error || (item.blob ? "সম্পন্ন" : "অপেক্ষমাণ");
+        const btn = document.createElement("button"); btn.className = "button secondary"; btn.type = "button";
+        btn.textContent = "এই ছবি ডাউনলোড"; btn.disabled = !item.blob;
+        btn.addEventListener("click", () => downloadBlob(item.blob, safeName(item.file.name) + "." + el.format.value).catch(e => setStatus(e.message,0,true)));
+        card.append(img,name,state,btn); el.grid.appendChild(card);
+      });
+    }
+    async function processFiles(fileList) {
+      const files = [...fileList].filter(f => ["image/jpeg","image/png","image/webp"].includes(f.type));
+      if (!files.length) { setStatus("JPG, PNG অথবা WEBP ছবি নির্বাচন করুন।",0,true); return; }
+      if (files.some(f => f.size > 25*1024*1024)) { setStatus("প্রতিটি ছবির সাইজ ২৫ MB-এর কম হতে হবে।",0,true); return; }
+      items.forEach(i => { revoke(i.outputUrl); });
+      items = files.map(file => ({file, blob:null, outputUrl:null, error:null}));
+      el.original.hidden = true; el.result.hidden = true; el.grid.hidden = false;
+      el.download.disabled = true; el.downloadAll.disabled = true; el.file.disabled = true;
+      isProcessing = true; renderCards();
+      try {
+        const removeBackground = await getRemoveBackgroundFunction();
+        for (let i=0; i<items.length; i++) {
+          const item = items[i];
+          const base = Math.round((i / items.length) * 100);
+          setStatus(`ছবি ${i+1}/${items.length} প্রসেস হচ্ছে…`, base);
+          try {
+            const processingFile = await makeProcessingImage(item.file);
+            const cutout = await removeBackground(processingFile, {
+              model: el.model.value, proxyToWorker: true,
+              progress: (key,current,total) => {
+                if (total > 0) {
+                  const part = current/total;
+                  setStatus(`ছবি ${i+1}/${items.length}: ${key.startsWith("fetch:") ? "AI মডেল ডাউনলোড" : "AI প্রসেসিং"} ${Math.round(part*100)}%`,
+                    Math.min(99, ((i+part)/items.length)*100));
+                }
+              }
+            });
+            item.cutout = cutout;
+            item.blob = await composeImage(item.cutout);
+            item.outputUrl = URL.createObjectURL(item.blob);
+          } catch (error) { item.error = "ব্যর্থ: " + (error?.message || "অজানা সমস্যা"); }
+          renderCards();
+        }
+        const done = items.filter(i => i.blob).length;
+        setStatus(`সম্পন্ন: ${done}টি সফল, ${items.length-done}টি ব্যর্থ।`,100,done===0);
+        el.download.disabled = done !== 1;
+        el.downloadAll.disabled = done === 0;
+      } catch (error) {
+        setStatus(error?.message || "AI লাইব্রেরি লোড হয়নি। ইন্টারনেট পরীক্ষা করুন।",0,true);
+      } finally {
+        isProcessing = false; el.file.disabled = false;
+      }
+    }
+
+    el.file.addEventListener("change", e => processFiles(e.target.files));
+    el.drop.addEventListener("dragover", e => { e.preventDefault(); el.drop.classList.add("is-dragging"); });
+    el.drop.addEventListener("dragleave", () => el.drop.classList.remove("is-dragging"));
+    el.drop.addEventListener("drop", e => {
+      e.preventDefault(); el.drop.classList.remove("is-dragging");
+      if (!isProcessing) processFiles(e.dataTransfer.files);
+    });
+    el.quality.addEventListener("input", () => el.qualityValue.textContent = el.quality.value + "%");
+    async function refreshAll() {
+      if (isProcessing) return;
+      for (const item of items) {
+        if (!item.blob) continue;
+        // The AI cutout is retained separately so changing background is instant.
+        if (item.cutout) {
+          revoke(item.outputUrl);
+          item.blob = await composeImage(item.cutout);
+          item.outputUrl = URL.createObjectURL(item.blob);
+        }
+      }
+      renderCards();
+    }
+    // Keep the transparent AI cutout for later background/color adjustments.
+    const originalCompose = composeImage;
+    document.querySelectorAll(".swatch").forEach(button => button.addEventListener("click", async () => {
+      el.color.value = button.dataset.color;
+      await refreshAll();
+    }));
+    el.color.addEventListener("input", () => refreshAll().catch(e => setStatus(e.message,0,true)));
+    el.enhance.addEventListener("change", () => refreshAll().catch(e => setStatus(e.message,0,true)));
+    el.transparent.addEventListener("change", () => {
+      if (el.transparent.checked && (el.format.value==="jpeg" || el.format.value==="pdf")) el.format.value="png";
+      refreshAll().catch(e => setStatus(e.message,0,true));
+    });
+
+    // Override the processing loop's result composition to preserve the transparent cutout.
+    const _processFiles = processFiles;
+    // Batch ZIP download (JSZip is loaded only when requested).
+    el.downloadAll.addEventListener("click", async () => {
+      const ready = items.filter(i => i.blob);
+      if (!ready.length) return;
+      el.downloadAll.disabled = true;
+      try {
+        const JSZip = (await import("https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm")).default;
+        const zip = new JSZip();
+        for (const item of ready) {
+          const format = outputFormat();
+          const ext = format === "jpeg" ? "jpg" : format;
+          zip.file(safeName(item.file.name) + "." + ext, item.blob);
+        }
+        const zipBlob = await zip.generateAsync({type:"blob"});
+        const url = URL.createObjectURL(zipBlob), a = document.createElement("a");
+        a.href=url; a.download="impress-background-removed.zip";
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>revoke(url),2000);
+        setStatus(`${ready.length}টি ছবি ZIP ফাইলে ডাউনলোড হয়েছে।`,100);
+      } catch (error) { setStatus("ZIP তৈরি করা যায়নি: " + error.message,0,true); }
+      finally { el.downloadAll.disabled = false; }
+    });
+    el.download.addEventListener("click", () => {
+      const ready = items.filter(i => i.blob);
+      if (ready.length===1) downloadBlob(ready[0].blob,safeName(ready[0].file.name)).catch(e=>setStatus(e.message,0,true));
+    });
+    el.reset.addEventListener("click", () => {
+      items.forEach(i => revoke(i.outputUrl));
+      items=[]; el.file.value=""; el.grid.innerHTML="";
+      el.original.hidden=true; el.result.hidden=true;
+      el.download.disabled=true; el.downloadAll.disabled=true;
+      setStatus("শুরু করতে একটি বা একাধিক ছবি নির্বাচন করুন।",0);
+    });
+    window.addEventListener("beforeunload", () => items.forEach(i => revoke(i.outputUrl)));
+  </script>
+</body>
+</html>
+আমি চাচ্ছি এক সাথে মাল্টিপল ইমেজের ব্যাকগ্রান্ড কাজ করা যাবে এবং সিঙ্গেলও করা যাবে
