@@ -187,8 +187,6 @@
     </div>
     <h1>ইমপ্রেস Background Remover</h1>
   </header>
-"
-"
   <main>
     <section class="panel" aria-label="ছবি সম্পাদনা">
       <label class="upload" id="dropZone" for="fileInput">
@@ -200,8 +198,6 @@
         </div>
       </label>
       <input class="visually-hidden" type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple>
-"
-"
       <div class="controls">
         <div class="field">
           <label class="field-label" for="backgroundColor">ব্যাকগ্রাউন্ডের রং</label>
@@ -214,8 +210,6 @@
             <button class="swatch" type="button" data-color="#d9d2e9" style="background:#d9d2e9" title="Lavender" aria-label="ল্যাভেন্ডার"></button>
           </div>
         </div>
-"
-"
         <div class="field">
           <span class="field-label">ব্যাকগ্রাউন্ড অপশন</span>
           <label class="check-row">
@@ -224,8 +218,6 @@
           </label>
           <small style="display:block;color:var(--muted);margin-top:7px">স্বচ্ছ ব্যাকগ্রাউন্ড রাখতে PNG বা WEBP ফরম্যাট নির্বাচন করুন।</small>
         </div>
-"
-"
         <div class="field">
           <label class="field-label" for="format">ডাউনলোড ফরম্যাট</label>
           <select id="format">
@@ -235,14 +227,10 @@
             <option value="pdf">PDF</option>
           </select>
         </div>
-"
-"
         <div class="field">
           <label class="field-label" for="quality">JPEG / WEBP কোয়ালিটি: <span id="qualityValue">95%</span></label>
           <input id="quality" type="range" min="70" max="100" value="95">
         </div>
-"
-"
         <div class="field">
           <label class="field-label" for="aiModel">AI প্রসেসিং মোড</label>
           <select id="aiModel">
@@ -252,28 +240,20 @@
           </select>
           <small style="display:block;color:var(--muted);margin-top:7px">সর্বোচ্চ মান মোডে Full Precision AI মডেল ব্যবহৃত হয়। এতে প্রসেসিং ধীর হতে পারে এবং বেশি RAM লাগতে পারে।</small>
         </div>
-"
-"
         <div class="field">
           <span class="field-label">প্রসেসিং স্পিড</span>
           <label class="check-row"><input type="checkbox" id="fastProcess" checked> দ্রুত প্রসেসিং (বড় ছবি সর্বোচ্চ ১৬০০px-এ ছোট করে AI চালান)</label>
           <small style="display:block;color:var(--muted);margin-top:7px">বন্ধ করলে ছবির আসল রেজোলিউশনে প্রসেস হবে, তবে সময় বেশি লাগতে পারে।</small>
         </div>
-"
-"
         <div class="field">
           <span class="field-label">ছবি হালকা ক্লিয়ার</span>
           <label class="check-row"><input type="checkbox" id="enhance"> হালকা কনট্রাস্ট প্রয়োগ করুন</label>
         </div>
       </div>
-"
-"
       <div class="preview-grid" id="singlePreview" hidden>
         <div class="preview"><h2>মূল ছবি</h2><img id="originalPreview" alt="মূল ছবি" hidden></div>
         <div class="preview"><h2>ব্যাকগ্রাউন্ড রিমুভের ফলাফল</h2><img id="resultPreview" alt="ব্যাকগ্রাউন্ড পরিবর্তন করা ছবি" hidden></div>
       </div>
-"
-"
       <div class="status" id="status" role="status" aria-live="polite">শুরু করতে একটি বা একাধিক ছবি নির্বাচন করুন।</div>
       <div class="progress" aria-label="প্রসেসিং অগ্রগতি"><span id="progressBar"></span></div>
       <div id="batchResults" class="batch-results" aria-live="polite"></div>
@@ -287,8 +267,6 @@
       </p>
     </section>
   </main>
-"
-"
   <script type="module">
     let removeBackgroundFunction = null;
     let items = [];
